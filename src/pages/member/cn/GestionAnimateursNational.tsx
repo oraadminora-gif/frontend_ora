@@ -409,7 +409,7 @@ export function GestionAnimateursNational() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Gestion nationale des animateurs</h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            {tc ? `${tc.all} animateur${tc.all > 1 ? 's' : ''} · ${tc.acps} ACP · ${tc.aps} AP` : 'Tous les pôles · ACP et AP'}
+            {tc ? `${tc.all} animateur${tc.all > 1 ? 's' : ''} · ${tc.acps} APC · ${tc.aps} AP` : 'Tous les pôles · APC et AP'}
           </p>
         </div>
         <button onClick={() => { setEditingAnim(null); setModalMode('create'); }}
@@ -422,7 +422,7 @@ export function GestionAnimateursNational() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { label: 'Total',        value: tc?.all          ?? 0, color: 'bg-violet-50 text-violet-700 border-violet-200' },
-          { label: 'ACPs',         value: tc?.acps         ?? 0, color: 'bg-blue-50 text-blue-700 border-blue-200' },
+          { label: 'APCs',         value: tc?.acps         ?? 0, color: 'bg-blue-50 text-blue-700 border-blue-200' },
           { label: 'APs',          value: tc?.aps          ?? 0, color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
           { label: 'Avec compte',  value: tc?.with_account ?? 0, color: 'bg-amber-50 text-amber-700 border-amber-200' },
         ].map(s => (
@@ -463,7 +463,7 @@ export function GestionAnimateursNational() {
         <select value={filterRole} onChange={e => setFilterRole(e.target.value)}
           className="px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30">
           <option value="">Tous les rôles</option>
-          <option value="ACP">ACP uniquement</option>
+          <option value="ACP">APC uniquement</option>
           <option value="AP">AP uniquement</option>
         </select>
         {/* Filtre actif/inactif */}
@@ -532,7 +532,7 @@ export function GestionAnimateursNational() {
                     <td className="px-4 py-3 hidden lg:table-cell text-sm text-slate-600">{a.association_name}</td>
                     <td className="px-4 py-3 text-center">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${a.is_acp ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-violet-50 text-violet-700 border border-violet-200'}`}>
-                        {(a.is_acp && a.is_ap) ? 'ACP/AP' : a.is_acp ? 'ACP' : 'AP'}
+                        {(a.is_acp && a.is_ap) ? 'APC/AP' : a.is_acp ? 'APC' : 'AP'}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-center">

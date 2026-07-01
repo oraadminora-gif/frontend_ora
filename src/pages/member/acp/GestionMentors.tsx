@@ -312,7 +312,7 @@ function MentorModal({
               value={form.observations}
               onChange={e => setForm(prev => ({ ...prev, observations: e.target.value }))}
               rows={3}
-              placeholder="Particularités utiles pour l'affectation (visibles ACP uniquement)…"
+              placeholder="Particularités utiles pour l'affectation (visibles APC uniquement)…"
               className={`${INPUT} resize-none`}
             />
           </Field>
@@ -341,7 +341,7 @@ function MentorModal({
                 <input type="email" value={form.link_user_email} onChange={set('link_user_email')}
                   className={INPUT} placeholder="email@existant.fr" />
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Entrez l'email d'un compte déjà créé (ex : un ACP qui est aussi mentor).
+                  Entrez l'email d'un compte déjà créé (ex : un APC qui est aussi mentor).
                 </p>
               </Field>
             ) : (
@@ -363,7 +363,7 @@ function MentorModal({
                     <input type="email" value={form.link_user_email} onChange={set('link_user_email')}
                       className={INPUT} placeholder="email@existant.fr (optionnel)" />
                     <p className="text-[11px] text-slate-400 mt-1">
-                      Permet à un utilisateur existant (ACP, AP…) d'être aussi mentor.
+                      Permet à un utilisateur existant (APC, AP…) d'être aussi mentor.
                     </p>
                   </Field>
                 )}

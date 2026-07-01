@@ -17,6 +17,8 @@ import { MentorRegistration }      from './pages/MentorRegistration';
 import { FAQ }                     from './pages/FAQ';
 import { Testimonials }            from './pages/Testimonials';
 import { Partners }                from './pages/Partners';
+import { Supporters }             from './pages/Supporters';
+import { CFAPartners }            from './pages/CFAPartners';
 import { Implantations }           from './pages/Implantations';
 import { Contact }                 from './pages/Contact';
 import { MentionsLegales }         from './pages/MentionsLegales';
@@ -29,6 +31,7 @@ import { CharteGraphique }         from './pages/CharteGraphique';
 
 // ── Dashboards membres — lazy (lourds, chargés seulement après login) ──
 const MentorDashboard           = lazy(() => import('./pages/member/mentor/MentorDashboard').then(m => ({ default: m.MentorDashboard })));
+const MentorMentorats           = lazy(() => import('./pages/member/mentor/MentorMentorats').then(m => ({ default: m.MentorMentorats })));
 const PoleDashboard             = lazy(() => import('./pages/member/pole/PoleDashboard').then(m => ({ default: m.PoleDashboard })));
 const MatchingBoard             = lazy(() => import('./pages/member/pole/MatchingBoard').then(m => ({ default: m.MatchingBoard })));
 const PoleKPIs                  = lazy(() => import('./pages/member/pole/PoleKPIs').then(m => ({ default: m.PoleKPIs })));
@@ -90,6 +93,8 @@ function App() {
             <Route path="/faq"                       element={<FAQ />} />
             <Route path="/temoignages"               element={<Testimonials />} />
             <Route path="/partenaires"               element={<Partners />} />
+            <Route path="/soutiens"                  element={<Supporters />} />
+            <Route path="/cfa-partenaires"           element={<CFAPartners />} />
             <Route path="/implantations"             element={<Implantations />} />
             <Route path="/contact"                   element={<Contact />} />
             <Route path="/mentions-legales"          element={<MentionsLegales />} />
@@ -107,7 +112,8 @@ function App() {
               <Route index element={<MemberIndexRedirect />} />
 
               <Route element={<ProtectedRoute allowedRoles={['MENTOR']} />}>
-                <Route path="mentor/dashboard" element={<Suspense fallback={<DashboardLoader />}><MentorDashboard /></Suspense>} />
+                <Route path="mentor/dashboard"  element={<Suspense fallback={<DashboardLoader />}><MentorDashboard /></Suspense>} />
+                <Route path="mentor/mentorats"  element={<Suspense fallback={<DashboardLoader />}><MentorMentorats /></Suspense>} />
               </Route>
 
               <Route element={<ProtectedRoute allowedRoles={['AP', 'ACP', 'CN']} />}>
@@ -123,12 +129,18 @@ function App() {
                 <Route path="acp/mentorats"  element={<Suspense fallback={<DashboardLoader />}><GestionMentorats /></Suspense>} />
                 <Route path="pole/dashboard" element={<Suspense fallback={<DashboardLoader />}><PoleDashboard /></Suspense>} />
                 <Route path="matching"       element={<Suspense fallback={<DashboardLoader />}><MatchingBoard /></Suspense>} />
+              </Route>
+
+              <Route element={<ProtectedRoute allowedRoles={['AP', 'ACP', 'CN']} />}>
                 <Route path="pole/kpi"       element={<Suspense fallback={<DashboardLoader />}><PoleKPIs /></Suspense>} />
               </Route>
 
               <Route element={<ProtectedRoute allowedRoles={['CN']} />}>
                 <Route path="cn/dashboard"     element={<Suspense fallback={<DashboardLoader />}><CNDashboard /></Suspense>} />
                 <Route path="cn/annuaire"      element={<Suspense fallback={<DashboardLoader />}><AnnuaireORA /></Suspense>} />
+              </Route>
+
+              <Route element={<ProtectedRoute allowedRoles={['AP', 'ACP', 'CN']} />}>
                 <Route path="cn/implantations" element={<Suspense fallback={<DashboardLoader />}><ImplantationsPoles /></Suspense>} />
                 <Route path="cn/kpis"          element={<Suspense fallback={<DashboardLoader />}><NationalKPIs /></Suspense>} />
               </Route>

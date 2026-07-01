@@ -40,7 +40,7 @@ function initials(fn: string, ln: string) {
 
 function roleLabel(role: 'cn' | 'acp' | 'ap') {
   if (role === 'cn')  return 'CN';
-  if (role === 'acp') return 'ACP';
+  if (role === 'acp') return 'APC';
   return 'AP';
 }
 

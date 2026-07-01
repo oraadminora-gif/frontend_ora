@@ -124,7 +124,7 @@ function AnimateurCard({ a }: { a: PoleAnimateur }) {
           <p className="font-semibold text-slate-900 truncate">{a.first_name} {a.last_name}</p>
           <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
             <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}`}>
-              {isAcp ? 'ACP' : 'AP'}
+              {isAcp ? 'APC' : 'AP'}
             </span>
             <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${a.is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
               {a.is_active ? 'Actif' : 'Inactif'}
@@ -341,7 +341,7 @@ export function AnnuairePole() {
   const tabs: { key: TabKey; label: string; count: number }[] = [
     { key: 'all',    label: 'Tous',    count: counts.all    },
     { key: 'cn',     label: 'CN',      count: counts.cn     },
-    { key: 'acp',    label: 'ACP',     count: counts.acp    },
+    { key: 'acp',    label: 'APC',     count: counts.acp    },
     { key: 'ap',     label: 'APs',     count: counts.ap     },
     { key: 'mentor', label: 'Mentors', count: counts.mentor },
   ];
@@ -389,14 +389,14 @@ export function AnnuairePole() {
     }
     if (exportACP) {
       animateurs.filter(a => a.is_acp).forEach(a => rows.push({
-        Type:        'ACP',
+        Type:        'APC',
         Prénom:      a.first_name,
         Nom:         a.last_name,
         Email:       a.email,
         Téléphone:   a.phone,
         Ville:       a.city,
         Association: a.association_name,
-        Fonction:    a.is_ap ? 'ACP/AP' : 'ACP',
+        Fonction:    a.is_ap ? 'APC/AP' : 'APC',
         Statut:      a.is_active ? 'Actif' : 'Inactif',
       }));
     }
@@ -497,7 +497,7 @@ export function AnnuairePole() {
 
                 {[
                   { label: 'Comité National', count: counts.cn,     val: exportCN,     set: setExportCN,     color: 'bg-amber-500 border-amber-500' },
-                  { label: 'ACP',             count: counts.acp,    val: exportACP,    set: setExportACP,    color: 'bg-violet-500 border-violet-500' },
+                  { label: 'APC',             count: counts.acp,    val: exportACP,    set: setExportACP,    color: 'bg-violet-500 border-violet-500' },
                   { label: 'APs',             count: counts.ap,     val: exportAP,     set: setExportAP,     color: 'bg-sky-500 border-sky-500' },
                   { label: 'Mentors',         count: counts.mentor, val: exportMentor, set: setExportMentor, color: 'bg-emerald-500 border-emerald-500' },
                 ].map(({ label, count, val, set, color }) => (

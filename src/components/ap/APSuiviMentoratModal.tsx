@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import {
   X, Loader2, Save, Lock, Mail, Phone, MapPin,
   GraduationCap, Building2, User, Calendar, AlertCircle, CheckCircle,
+  Bell,
 } from 'lucide-react';
 import api from '../../services/api';
 
@@ -24,8 +25,14 @@ interface SuiviDetail {
   objectif_mentor: string;
   bilan_suivi: string;
   problematiques: string[];
+  type_mentorat: string;
+  type_mentorat_label: string;
   closure_reason_choices: Choice[];
   problematiques_choices: Choice[];
+  cloture_en_attente: boolean;
+  cloture_action_demandee: string;
+  cloture_reason_demandee: string;
+  cloture_message_demandee: string;
   mentor: {
     first_name: string; last_name: string; email: string; phone: string;
     city: string; code_postal: string; department: string;
@@ -60,12 +67,19 @@ const INPUT = 'w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-wh
 
 // ── Diplômes disponibles ──────────────────────────────────────────────────────
 const DIPLOMES = [
-  { value: 'CAP', label: 'CAP' }, { value: 'BEP', label: 'BEP' },
-  { value: 'BAC_PRO', label: 'Bac Professionnel' }, { value: 'BAC_AUTRE', label: 'Bac (autre)' },
-  { value: 'BP', label: 'Brevet Professionnel' }, { value: 'BTS', label: 'BTS' },
-  { value: 'DUT', label: 'DUT' }, { value: 'LIC_PRO', label: 'Licence Pro' },
-  { value: 'BUT', label: 'BUT' }, { value: 'MASTER', label: 'Master' },
-  { value: 'ING', label: 'Ingénieur' }, { value: 'DEA', label: 'DEA' },
+  { value: 'CAP',       label: 'Niveau 3 — CAP' },
+  { value: 'BEP',       label: 'Niveau 3 — BEP' },
+  { value: 'BAC_PRO',   label: 'Niveau 4 — Bac Pro' },
+  { value: 'BAC_AUTRE', label: 'Niveau 4 — Bac autres' },
+  { value: 'BP',        label: 'Niveau 4 — BP' },
+  { value: 'BTS',       label: 'Niveau 5 — BTS' },
+  { value: 'DUT',       label: 'Niveau 5 — DUT' },
+  { value: 'LIC_PRO',   label: 'Niveau 6 — Licence Pro' },
+  { value: 'BUT',       label: 'Niveau 6 — BUT' },
+  { value: 'MASTER',    label: 'Niveau 7 — Master' },
+  { value: 'DEA',       label: 'Niveau 7 — DEA' },
+  { value: 'DES',       label: "Niveau 7 — Diplôme d'études spécialisées" },
+  { value: 'ING',       label: 'Niveau 7 — Ingénieur' },
 ];
 
 // ── Éditeur complet du jeune ──────────────────────────────────────────────────
@@ -79,15 +93,30 @@ interface JeuneData {
   needs_description: string;
 }
 
+interface EtabOption { id: number; nom: string; code_postal: string }
+
 function JeuneEditor({ mentoratId, initial, onUpdate }: {
   mentoratId: number;
   initial: JeuneData;
   onUpdate: (updated: JeuneData) => void;
 }) {
-  const [editing, setEditing] = useState(false);
-  const [form, setForm]       = useState<JeuneData>(initial);
-  const [saving, setSaving]   = useState(false);
-  const [err, setErr]         = useState('');
+  const [editing, setEditing]             = useState(false);
+  const [form, setForm]                   = useState<JeuneData>(initial);
+  const [saving, setSaving]               = useState(false);
+  const [err, setErr]                     = useState('');
+  const [etabs, setEtabs]                 = useState<EtabOption[]>([]);
+  const [etabSelectVal, setEtabSelectVal] = useState<string>(
+    initial.etablissement_id ? String(initial.etablissement_id)
+      : (initial.nom_etablissement ? 'autre' : '')
+  );
+  const [autreNom, setAutreNom]           = useState(
+    initial.etablissement_id ? '' : initial.nom_etablissement
+  );
+
+  useEffect(() => {
+    if (!editing) return;
+    api.get<EtabOption[]>('/ap/etablissements/').then(r => setEtabs(r.data)).catch(() => {});
+  }, [editing]);
 
   const set = (field: keyof JeuneData) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -95,20 +124,35 @@ function JeuneEditor({ mentoratId, initial, onUpdate }: {
 
   const handleSave = async () => {
     setSaving(true); setErr('');
+    const payload: Record<string, unknown> = {
+      first_name: form.first_name, last_name: form.last_name,
+      email: form.email, phone: form.phone,
+      birth_date: form.birth_date || null,
+      gender: form.gender,
+      commune: form.commune, code_postal: form.code_postal, city: form.commune,
+      diplome_prepare: form.diplome_prepare,
+      situation: form.situation,
+      needs_description: form.needs_description,
+    };
+    if (form.situation === 'apprentissage') {
+      if (etabSelectVal && etabSelectVal !== 'autre') {
+        payload.etablissement_id = Number(etabSelectVal);
+      } else {
+        payload.etablissement_id  = null;
+        payload.nom_etablissement = autreNom.trim();
+      }
+    } else {
+      payload.etablissement_id  = null;
+      payload.nom_etablissement = '';
+    }
     try {
-      const res = await api.patch<JeuneData>(`/ap/mentorats/${mentoratId}/jeune/`, {
-        first_name: form.first_name, last_name: form.last_name,
-        email: form.email, phone: form.phone,
-        birth_date: form.birth_date || null,
-        gender: form.gender,
-        commune: form.commune, code_postal: form.code_postal, city: form.commune,
-        diplome_prepare: form.diplome_prepare,
-        situation: form.situation,
-        etablissement_id: null,
-        nom_etablissement: form.nom_etablissement,
-        needs_description: form.needs_description,
-      });
+      const res = await api.patch<JeuneData>(`/ap/mentorats/${mentoratId}/jeune/`, payload);
       setForm(res.data);
+      setEtabSelectVal(
+        res.data.etablissement_id ? String(res.data.etablissement_id)
+          : (res.data.nom_etablissement ? 'autre' : '')
+      );
+      setAutreNom(res.data.etablissement_id ? '' : res.data.nom_etablissement);
       onUpdate(res.data);
       setEditing(false);
     } catch { setErr('Erreur de sauvegarde.'); }
@@ -208,10 +252,29 @@ function JeuneEditor({ mentoratId, initial, onUpdate }: {
       </div>
 
       {form.situation === 'apprentissage' && (
-        <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Établissement / CFA</label>
-          <input value={form.nom_etablissement} onChange={set('nom_etablissement')}
-            placeholder="Nom de l'établissement" className={INPUT} />
+        <div className="space-y-2">
+          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Établissement / CFA</label>
+          <select value={etabSelectVal}
+            onChange={e => {
+              const v = e.target.value;
+              setEtabSelectVal(v);
+              if (v === 'autre') { setForm(prev => ({ ...prev, etablissement_id: null })); }
+              else if (v === '') { setForm(prev => ({ ...prev, etablissement_id: null })); setAutreNom(''); }
+              else { setForm(prev => ({ ...prev, etablissement_id: Number(v) })); setAutreNom(''); }
+            }}
+            className={INPUT}>
+            <option value="">— Sélectionner un CFA —</option>
+            {etabs.map(e => (
+              <option key={e.id} value={String(e.id)}>
+                {e.nom}{e.code_postal ? ` (${e.code_postal})` : ''}
+              </option>
+            ))}
+            <option value="autre">Autre…</option>
+          </select>
+          {etabSelectVal === 'autre' && (
+            <input type="text" value={autreNom} onChange={e => setAutreNom(e.target.value)}
+              placeholder="Nom de l'établissement…" className={INPUT} />
+          )}
         </div>
       )}
 
@@ -359,6 +422,7 @@ export function APSuiviMentoratModal({ mentoratId, onClose, onSaved }: Props) {
   const [objectif, setObjectif]               = useState('');
   const [bilan, setBilan]                     = useState('');
   const [problematiques, setProblematiques]   = useState<string[]>([]);
+  const [typeMentorat, setTypeMentorat]       = useState('');
   const [closureCode, setClosureCode]         = useState('');
   const [closedAt, setClosedAt]               = useState('');
 
@@ -373,6 +437,7 @@ export function APSuiviMentoratModal({ mentoratId, onClose, onSaved }: Props) {
       setObjectif(d.objectif_mentor);
       setBilan(d.bilan_suivi);
       setProblematiques(d.problematiques ?? []);
+      setTypeMentorat(d.type_mentorat ?? '');
       setClosureCode(d.closure_reason_code ?? '');
       setClosedAt(d.closed_at ?? '');
     }).catch(() => setError('Erreur de chargement')).finally(() => setLoading(false));
@@ -391,6 +456,7 @@ export function APSuiviMentoratModal({ mentoratId, onClose, onSaved }: Props) {
     objectif_mentor:   objectif,
     bilan_suivi:       bilan,
     problematiques,
+    type_mentorat:     typeMentorat,
   });
 
   const handleSave = async () => {
@@ -408,8 +474,23 @@ export function APSuiviMentoratModal({ mentoratId, onClose, onSaved }: Props) {
         ?? (err.response?.status ? `Erreur ${err.response.status}` : err.message)
         ?? 'Erreur lors de la sauvegarde.';
       setError(msg);
-      console.error('Suivi save error:', err.response?.data ?? e);
     } finally { setSaving(false); }
+  };
+
+  const [confirmSaving, setConfirmSaving] = useState(false);
+  const [confirmError,  setConfirmError]  = useState('');
+
+  const handleConfirmerCloture = async (action: 'confirm' | 'reject') => {
+    if (!data) return;
+    setConfirmSaving(true); setConfirmError('');
+    try {
+      await api.post(`/ap/mentorats/${data.id}/confirmer-cloture/`, { action });
+      onSaved?.();
+      onClose();
+    } catch (e: unknown) {
+      const err = e as { response?: { data?: { error?: string } } };
+      setConfirmError(err.response?.data?.error ?? 'Erreur');
+    } finally { setConfirmSaving(false); }
   };
 
   const canCloturer = closureCode && closedAt && data?.status === 'ACTIVE';
@@ -557,6 +638,22 @@ export function APSuiviMentoratModal({ mentoratId, onClose, onSaved }: Props) {
                   </div>
 
                   <div>
+                    <label className="block text-xs font-semibold text-slate-500 mb-2">Type de mentorat</label>
+                    <div className="flex gap-2">
+                      {([['', '— Non renseigné —'], ['presentiel', 'Présentiel'], ['distanciel', 'Distanciel']] as [string, string][]).map(([val, lbl]) => (
+                        <button key={val} type="button"
+                          disabled={isClosed}
+                          onClick={() => setTypeMentorat(val)}
+                          className={`flex-1 py-1.5 text-xs font-semibold rounded-lg border transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                            typeMentorat === val
+                              ? 'bg-ora-blue text-white border-ora-blue'
+                              : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'
+                          }`}>{lbl}</button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-2">Problématique(s)</label>
                     <div className="flex flex-wrap gap-1.5">
                       {data.problematiques_choices.map(c => (
@@ -595,6 +692,47 @@ export function APSuiviMentoratModal({ mentoratId, onClose, onSaved }: Props) {
                 <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Financeur</h3>
                 <FinanceurSection mentoratId={data.id} />
               </section>
+
+              {/* ── Clôture demandée par le mentor ── */}
+              {data.cloture_en_attente && !isClosed && (
+                <section className="border-2 border-amber-300 rounded-xl p-4 space-y-3 bg-amber-50">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-amber-400 flex items-center justify-center shrink-0">
+                      <Bell className="w-4 h-4 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-amber-800">Le mentor demande la clôture</h3>
+                      {data.cloture_reason_demandee && (
+                        <p className="text-xs text-amber-700 mt-0.5">
+                          Raison : {
+                            data.closure_reason_choices.find(c => c.value === data.cloture_reason_demandee)?.label
+                            ?? data.cloture_reason_demandee
+                          }
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  {data.cloture_message_demandee && (
+                    <div className="bg-white border border-amber-200 rounded-lg px-3 py-2 text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">
+                      {data.cloture_message_demandee}
+                    </div>
+                  )}
+                  {confirmError && (
+                    <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{confirmError}</p>
+                  )}
+                  <div className="flex gap-2 pt-1">
+                    <button onClick={() => handleConfirmerCloture('confirm')} disabled={confirmSaving}
+                      className="flex-1 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl disabled:opacity-50 flex items-center justify-center gap-1.5 transition-all">
+                      {confirmSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
+                      Confirmer la clôture
+                    </button>
+                    <button onClick={() => handleConfirmerCloture('reject')} disabled={confirmSaving}
+                      className="flex-1 py-2 text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl disabled:opacity-50 flex items-center justify-center gap-1.5 transition-all">
+                      <X className="w-4 h-4" /> Rejeter
+                    </button>
+                  </div>
+                </section>
+              )}
 
               {/* Clôture */}
               {!isClosed && (

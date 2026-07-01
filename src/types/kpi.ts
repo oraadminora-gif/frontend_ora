@@ -40,6 +40,7 @@ export interface PoleKPI {
   // Mentorats état actuel
   mentorats_actifs:        number;
   mentorats_pending:       number;
+  mentorats_crees:         number;
   alertes_rouges_actives:  number;
   mentorats_alertes_rouges: number; // legacy
   // Mentorats terminés (période)
@@ -56,6 +57,9 @@ export interface PoleKPI {
   mentors_disponibles:     number;
   mentors_satures:         number;
   capacite_restante:       number;
+  mentors_sans_mentorat:   number;
+  moyen_par_mentor:        number;
+  max_par_mentor:          number;
   // Performance
   duree_moyenne:           number;
   heures_cumulees:         number;
@@ -70,6 +74,17 @@ export interface PoleKPI {
   par_diplome?:      DiplomaKPI[];
   en_apprentissage?: number;
   en_recherche?:     number;
+  // Performance qualitative (mentorats clos)
+  heures_moy_par_mentorat?:     number;
+  rencontres_moy_par_mentorat?: number;
+  pct_presentiel?:              number;
+  pct_distanciel?:              number;
+  financement_pct?:             { national: number; local: number; sans: number };
+  cloture_par_sentiment?:       { positif: number; nul: number; negatif: number };
+  problematiques_top5?:         { code: string; label: string; count: number }[];
+  pct_diplome_moins5?:          number;
+  // Mentors par association — capacité
+  capacite_par_association?:    { association__name: string | null; capacite: number }[];
   // Financements
   financements_pole?:            FinancementKPI[];
   financements_par_association?: FinancementParAssocKPI[];
@@ -88,26 +103,37 @@ export interface NationalKPI {
 }
 
 export interface PoleSummaryKPI {
-  id:                  number;
-  name:                string;
-  code:                string;
-  total_demandes:      number;
-  mentorats_actifs:    number;
-  mentors_total:       number;
-  alertes_rouges:      number;
-  taux_reussite:       number;
-  demandes_en_attente: number;
+  id:                          number;
+  name:                        string;
+  code:                        string;
+  total_demandes:              number;
+  mentors_total:               number;
+  mentorats_crees:             number;
+  mentorats_actifs:            number;
+  mentorats_reussis:           number;
+  mentors_sans_mentorat:       number;
+  moyen_par_mentor:            number;
+  rencontres_moy_par_mentorat: number;
+  duree_moyenne:               number;
+  // legacy
+  alertes_rouges:              number;
+  taux_reussite:               number;
+  demandes_en_attente:         number;
 }
 
 export interface NationalKPIDetailed extends NationalKPI {
   mentorats_pending:       number;
   mentorats_abandonnes:    number;
+  mentorats_crees?:        number;
   mentors_satures:         number;
   mentors_inactifs?:       number;
+  mentors_sans_mentorat?:  number;
+  moyen_par_mentor?:       number;
   taux_abandon:            number;
   demandes_en_attente:     number;
   urgences_non_traitees:   number;
   alertes_rouges_actives:  number;
+  total_demandes?:         number;
   par_pole:                PoleSummaryKPI[];
   // Performance globale
   duree_moyenne?:          number;
@@ -115,6 +141,15 @@ export interface NationalKPIDetailed extends NationalKPI {
   taux_couverture?:        number;
   taux_saturation?:        number;
   taux_attente?:           number;
+  // Performance qualitative (comparaison)
+  heures_moy_par_mentorat?:     number;
+  rencontres_moy_par_mentorat?: number;
+  pct_presentiel?:              number;
+  pct_distanciel?:              number;
+  financement_pct?:             { national: number; local: number; sans: number };
+  cloture_par_sentiment?:       { positif: number; nul: number; negatif: number };
+  max_par_mentor?:              number;
+  pct_diplome_moins5?:          number;
   // Profil des jeunes (national)
   tranches_age?:           TrancheAge;
   par_diplome?:            DiplomaKPI[];
@@ -126,4 +161,7 @@ export interface NationalKPIDetailed extends NationalKPI {
   financements_national?:  FinancementKPI[];
   // Capacité disponible nationale
   capacite_totale_nationale?: number;
+  // Mentors par association (national)
+  mentors_par_association?: { association__name: string; count: number }[];
+  capacite_par_association?: { association__name: string | null; capacite: number }[];
 }
